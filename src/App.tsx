@@ -3,7 +3,7 @@ import { KeyRound, Moon, Sun } from 'lucide-react';
 import { COPY } from './i18n/copy';
 import { FRAMESTAGE_STORE } from './config/store';
 import type { AppView, Lang, LicenseState } from './types/studio';
-import { loadStoredLicense } from './engine/license';
+import { loadStoredLicense, revalidateLicense } from './engine/license';
 import { StudioWorkspace } from './components/StudioWorkspace';
 import { PricingView } from './components/PricingView';
 import { LegalPages } from './components/LegalPages';
@@ -16,10 +16,24 @@ function detectInitialLang(): Lang {
   return 'en';
 }
 
+/** Each page has its own address, so Pricing and the policies can be linked (Dodo Payments reviews them). */
+const PATHS: Record<AppView, string> = {
+  studio: '/',
+  pricing: '/pricing',
+  privacy: '/privacy',
+  terms: '/terms',
+  refunds: '/refunds',
+};
+
+function viewFromPath(): AppView {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  return (Object.keys(PATHS) as AppView[]).find((v) => PATHS[v] === path) ?? 'studio';
+}
+
 export function App() {
   const [lang, setLang] = useState<Lang>(detectInitialLang);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [view, setView] = useState<AppView>('studio');
+  const [view, setView] = useState<AppView>(viewFromPath);
   const [license, setLicense] = useState<LicenseState>(() => loadStoredLicense());
   const [showLicenseModal, setShowLicenseModal] = useState(false);
 
@@ -29,18 +43,31 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // If returning from Dodo Payments with ?thanks=1 or ?license_key=..., open activation modal
+  function goTo(next: AppView) {
+    if (next !== view) window.history.pushState(null, '', PATHS[next]);
+    setView(next);
+    window.scrollTo(0, 0);
+  }
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('thanks') === '1' || params.get('license_key')) {
+    const onPop = () => setView(viewFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    // The shop's thank-you page and the license email link here with ?activate=1
+    if (new URLSearchParams(window.location.search).get('activate') === '1') {
       setShowLicenseModal(true);
+      window.history.replaceState(null, '', window.location.pathname);
     }
+    void revalidateLicense(license).then((next) => next && setLicense(next));
   }, []);
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button type="button" className="brand-btn" onClick={() => setView('studio')}>
+        <button type="button" className="brand-btn" onClick={() => goTo('studio')}>
           <img src="/favicon.svg" alt="FrameStage" width={34} height={34} />
           <div style={{ textAlign: 'left' }}>
             <span className="brand-title">FrameStage</span>
@@ -52,14 +79,14 @@ export function App() {
           <button
             type="button"
             className={`nav-pill ${view === 'studio' ? 'active' : ''}`}
-            onClick={() => setView('studio')}
+            onClick={() => goTo('studio')}
           >
             {copy.nav.studio}
           </button>
           <button
             type="button"
             className={`nav-pill ${view === 'pricing' ? 'active' : ''}`}
-            onClick={() => setView('pricing')}
+            onClick={() => goTo('pricing')}
           >
             {copy.nav.pricing}
           </button>
@@ -104,21 +131,22 @@ export function App() {
           <StudioWorkspace
             copy={copy}
             isPro={license.active}
-            onOpenPricing={() => setView('pricing')}
+            onOpenPricing={() => goTo('pricing')}
           />
         )}
 
         {view === 'pricing' && (
           <PricingView
             copy={copy.pricing}
+            lang={lang}
             isPro={license.active}
-            onOpenStudio={() => setView('studio')}
+            onOpenStudio={() => goTo('studio')}
             onOpenLicenseModal={() => setShowLicenseModal(true)}
           />
         )}
 
         {(view === 'privacy' || view === 'terms' || view === 'refunds') && (
-          <LegalPages view={view} onBack={() => setView('studio')} />
+          <LegalPages view={view} onBack={() => goTo('studio')} />
         )}
       </main>
 
@@ -127,13 +155,13 @@ export function App() {
           <div className="footer-row">
             <span className="footer-note">{copy.footer.morLine}</span>
             <div className="footer-links">
-              <button type="button" className="footer-link" onClick={() => setView('privacy')}>
+              <button type="button" className="footer-link" onClick={() => goTo('privacy')}>
                 {copy.footer.privacy}
               </button>
-              <button type="button" className="footer-link" onClick={() => setView('terms')}>
+              <button type="button" className="footer-link" onClick={() => goTo('terms')}>
                 {copy.footer.terms}
               </button>
-              <button type="button" className="footer-link" onClick={() => setView('refunds')}>
+              <button type="button" className="footer-link" onClick={() => goTo('refunds')}>
                 {copy.footer.refunds}
               </button>
               <a

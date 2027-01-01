@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { CheckCircle2, KeyRound, X } from 'lucide-react';
 import type { CopyDict } from '../i18n/copy';
 import type { LicenseState } from '../types/studio';
-import { activateLicenseKey, clearStoredLicense } from '../engine/license';
+import { FRAMESTAGE_STORE } from '../config/store';
+import { activateLicenseKey, deactivateLicense } from '../engine/license';
 
 interface LicenseModalProps {
   copy: CopyDict['license'];
@@ -22,17 +23,24 @@ export function LicenseModal({ copy, license, onUpdate, onClose }: LicenseModalP
     setLoading(true);
     const res = await activateLicenseKey(inputKey);
     setLoading(false);
-    if (res.ok && res.state) {
+    if (res.ok) {
       onUpdate(res.state);
     } else {
-      setError(res.error || 'Could not validate license key.');
+      setError(copy.errors[res.error]);
     }
   }
 
-  function handleClear() {
-    onUpdate(clearStoredLicense());
-    setInputKey('');
+  async function handleClear() {
     setError(null);
+    setLoading(true);
+    const next = await deactivateLicense(license);
+    setLoading(false);
+    if (!next) {
+      setError(copy.errors.network);
+      return;
+    }
+    onUpdate(next);
+    setInputKey('');
   }
 
   return (
@@ -61,8 +69,9 @@ export function LicenseModal({ copy, license, onUpdate, onClose }: LicenseModalP
                 </div>
               </div>
             </div>
+            {error && <div className="error-toast">{error}</div>}
             <div className="item-row" style={{ justifyContent: 'flex-end' }}>
-              <button type="button" className="btn btn-sm" onClick={handleClear}>
+              <button type="button" className="btn btn-sm" onClick={handleClear} disabled={loading}>
                 {copy.deactivateBtn}
               </button>
               <button type="button" className="btn btn-primary btn-sm" onClick={onClose}>
@@ -80,7 +89,16 @@ export function LicenseModal({ copy, license, onUpdate, onClose }: LicenseModalP
               onChange={(e) => setInputKey(e.target.value)}
               autoFocus
             />
+            {license.key && !error && <div className="error-toast">{copy.endedMsg}</div>}
             {error && <div className="error-toast">{error}</div>}
+            <a
+              className="footer-link"
+              href={`${FRAMESTAGE_STORE.seller.shopUrl}/recover/`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.recoverLink}
+            </a>
             <div className="item-row" style={{ justifyContent: 'flex-end' }}>
               <button type="button" className="btn btn-sm" onClick={onClose}>
                 {copy.closeBtn}

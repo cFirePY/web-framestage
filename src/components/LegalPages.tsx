@@ -30,9 +30,11 @@ export function LegalPages({ view, onBack }: LegalPagesProps) {
           </p>
           <h2>2. License validation</h2>
           <p>
-            When you activate a Pro license key, FrameStage sends only your license key and app
-            identifier to our license server (<code>cfire-licenses.cfireinnovations.workers.dev</code>)
-            to verify whether the key is active. Your license state is cached locally in your browser’s
+            When you activate a Pro license key, and about once a day after that, FrameStage sends your
+            license key, a random code for this browser, the app name and its version to our license server (<code>cfire-licenses.cfireinnovations.workers.dev</code>)
+            to check that the key is active and count the browsers it is used in. The server also
+            records the IP address, country and browser of each activation; that history is deleted
+            after 2 years. Your license state is cached locally in your browser’s
             <code>localStorage</code>.
           </p>
           <h2>3. Payments</h2>

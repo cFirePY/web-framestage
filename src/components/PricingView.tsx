@@ -1,9 +1,11 @@
 import { Check, KeyRound, Sparkles } from 'lucide-react';
-import { FRAMESTAGE_STORE, getDodoCheckoutUrl, type PlanId } from '../config/store';
+import { FRAMESTAGE_STORE, getCheckoutUrl, type PlanId } from '../config/store';
 import type { CopyDict } from '../i18n/copy';
+import type { Lang } from '../types/studio';
 
 interface PricingViewProps {
   copy: CopyDict['pricing'];
+  lang: Lang;
   isPro: boolean;
   onOpenStudio: () => void;
   onOpenLicenseModal: () => void;
@@ -11,6 +13,7 @@ interface PricingViewProps {
 
 export function PricingView({
   copy,
+  lang,
   isPro,
   onOpenStudio,
   onOpenLicenseModal,
@@ -57,7 +60,7 @@ export function PricingView({
         {/* Paid Pro Cards */}
         {paidPlans.map((p) => {
           const cfg = FRAMESTAGE_STORE.plans[p.id];
-          const checkoutUrl = getDodoCheckoutUrl(p.id);
+          const checkoutUrl = getCheckoutUrl(p.id, lang);
           return (
             <article key={p.id} className={`plan-card ${cfg.highlight ? 'highlight' : ''}`}>
               {cfg.highlight && <span className="plan-badge">{copy.bestValue}</span>}
@@ -89,7 +92,6 @@ export function PricingView({
                   type="button"
                   className={`btn ${cfg.highlight ? 'btn-primary' : ''}`}
                   disabled
-                  title="Configure Dodo product IDs in src/config/store.ts"
                 >
                   {copy.comingSoonBtn}
                 </button>
@@ -102,7 +104,7 @@ export function PricingView({
       <div style={{ textAlign: 'center', marginTop: 26, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
         <button type="button" className="btn" onClick={onOpenLicenseModal}>
           <KeyRound size={15} />
-          {isPro ? 'Manage active Pro key' : copy.haveKeyBtn}
+          {isPro ? copy.manageKeyBtn : copy.haveKeyBtn}
         </button>
         <p className="footer-note" style={{ maxWidth: 640 }}>
           {copy.morNote}

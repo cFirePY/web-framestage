@@ -1,6 +1,9 @@
 /**
  * FrameStage — Store, Dodo Payments & cFire Licenses Configuration
- * Single source of truth for pricing, Dodo product IDs (pdt_...), and license validation.
+ * Checkout runs on the cFire shop (cfireinnovations.shop/checkout/), whose domain Dodo already approved and whose
+ * thank-you page shows the license key. The Dodo product IDs (pdt_...) live there, not here:
+ * web-cfireinnovations-official/docs/DODO-FRAMESTAGE.md has the launch steps.
+ * Prices must match that repo's public/assets/store-config.js.
  */
 
 export type PlanId = 'monthly' | 'annual' | 'lifetime';
@@ -9,8 +12,8 @@ export interface PlanConfig {
   id: PlanId;
   price: string;
   interval: 'month' | 'year' | 'once';
-  /** Replace with real Dodo Payments product ID (pdt_...) when created in Dodo dashboard */
-  dodoProductId: string;
+  /** Plan id in the shop and in worker-licenses */
+  shopPlan: 'monthly' | 'annual' | 'founder';
   highlight?: boolean;
 }
 
@@ -29,12 +32,10 @@ export const FRAMESTAGE_STORE = {
     brandUrl: 'https://cfireinnovations.com',
   },
 
-  dodo: {
-    mode: 'live' as 'live' | 'test',
-    /** Set to true once pdt_... IDs are filled in below */
-    checkoutEnabled: false,
-    checkoutBaseLive: 'https://checkout.dodopayments.com/buy',
-    checkoutBaseTest: 'https://test.checkout.dodopayments.com/buy',
+  checkout: {
+    /** Turn on last, once the 3 products are live in the shop and in worker-licenses */
+    enabled: false,
+    url: 'https://cfireinnovations.shop/checkout/',
   },
 
   /** Existing cFire unified license engine (worker-licenses) */
@@ -45,35 +46,34 @@ export const FRAMESTAGE_STORE = {
       id: 'monthly',
       price: '4.99',
       interval: 'month',
-      dodoProductId: '',
+      shopPlan: 'monthly',
       highlight: false,
     },
     annual: {
       id: 'annual',
       price: '29',
       interval: 'year',
-      dodoProductId: '',
+      shopPlan: 'annual',
       highlight: true,
     },
     lifetime: {
       id: 'lifetime',
       price: '49',
       interval: 'once',
-      dodoProductId: '',
+      shopPlan: 'founder',
       highlight: false,
     },
   } satisfies Record<PlanId, PlanConfig>,
 };
 
-export function getDodoCheckoutUrl(planId: PlanId): string | null {
-  const plan = FRAMESTAGE_STORE.plans[planId];
-  if (!FRAMESTAGE_STORE.dodo.checkoutEnabled || !plan.dodoProductId) {
-    return null;
-  }
-  const base =
-    FRAMESTAGE_STORE.dodo.mode === 'live'
-      ? FRAMESTAGE_STORE.dodo.checkoutBaseLive
-      : FRAMESTAGE_STORE.dodo.checkoutBaseTest;
-  const redirect = encodeURIComponent(`${window.location.origin}/?thanks=1&plan=${planId}`);
-  return `${base}/${plan.dodoProductId}?quantity=1&redirect_url=${redirect}`;
+export function getCheckoutUrl(planId: PlanId, lang: string): string | null {
+  const { enabled, url } = FRAMESTAGE_STORE.checkout;
+  if (!enabled) return null;
+  const params = new URLSearchParams({
+    app: FRAMESTAGE_STORE.appId,
+    plan: FRAMESTAGE_STORE.plans[planId].shopPlan,
+    lang,
+    src: 'framestage',
+  });
+  return `${url}?${params}`;
 }
