@@ -37,6 +37,19 @@ export async function startLocalScreenRecording(
     }
   }
 
+  // MediaRecorder keeps only the first audio track, so tab/system audio and mic are mixed into one.
+  let mixer: AudioContext | null = null;
+  const audioTracks = tracks.filter((t) => t.kind === 'audio');
+  if (audioTracks.length > 1) {
+    mixer = new AudioContext();
+    const out = mixer.createMediaStreamDestination();
+    for (const t of audioTracks) {
+      mixer.createMediaStreamSource(new MediaStream([t])).connect(out);
+    }
+    await mixer.resume();
+    tracks.splice(0, tracks.length, ...displayStream.getVideoTracks(), ...out.stream.getAudioTracks());
+  }
+
   const combined = new MediaStream(tracks);
   const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
     ? 'video/webm;codecs=vp9,opus'
@@ -65,6 +78,7 @@ export async function startLocalScreenRecording(
     const settings = vTrack?.getSettings();
     displayStream.getTracks().forEach((t) => t.stop());
     micStream?.getTracks().forEach((t) => t.stop());
+    void mixer?.close();
 
     const blob = new Blob(chunks, { type: mimeType });
     const objectUrl = URL.createObjectURL(blob);

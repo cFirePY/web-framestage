@@ -1,3 +1,4 @@
+import type { LicenseErrorCode } from '../engine/license';
 import type { Lang } from '../types/studio';
 
 export interface CopyDict {
@@ -70,6 +71,7 @@ export interface CopyDict {
     buyBtn: string;
     comingSoonBtn: string;
     haveKeyBtn: string;
+    manageKeyBtn: string;
     morNote: string;
   };
   license: {
@@ -80,6 +82,9 @@ export interface CopyDict {
     deactivateBtn: string;
     activeMsg: string;
     closeBtn: string;
+    recoverLink: string;
+    endedMsg: string;
+    errors: Record<LicenseErrorCode, string>;
   };
   footer: {
     privacy: string;
@@ -176,17 +181,29 @@ export const COPY: Record<Lang, CopyDict> = {
       buyBtn: 'Get Pro',
       comingSoonBtn: 'Online checkout opens soon',
       haveKeyBtn: 'Already bought? Paste your license key',
+      manageKeyBtn: 'Manage your Pro key',
       morNote:
         'Payments, invoices and local taxes are handled by Dodo Payments (our Merchant of Record). 14-day refund policy.',
     },
     license: {
       title: 'Activate FrameStage Pro',
       subtitle: 'Paste the license key emailed to you after purchase to unlock all Pro features on this browser.',
-      placeholder: 'FSTA-XXXX-XXXX-XXXX',
+      placeholder: 'FSTA-XXXX-XXXX-XXXX-XXXX',
       activateBtn: 'Activate',
       deactivateBtn: 'Remove key from this browser',
       activeMsg: 'FrameStage Pro is active on this browser.',
       closeBtn: 'Close',
+      recoverLink: 'Lost your key? Recover it',
+      endedMsg:
+        "Pro is off: this key's purchase was refunded, the subscription ended, or this browser was released. Paste an active key to turn it back on.",
+      errors: {
+        format: "That doesn't look like a complete key. It has this format: FSTA-XXXX-XXXX-XXXX-XXXX.",
+        not_found: "We couldn't find that key. Check that you copied all of it.",
+        other_app: 'That key belongs to another cFire app.',
+        limit: 'That key is already active in 3 browsers. Remove it from one of them and try again.',
+        inactive: 'That key is no longer active (refunded or subscription ended).',
+        network: 'Could not reach the license server. Check your connection and try again.',
+      },
     },
     footer: {
       privacy: 'Privacy',
@@ -270,7 +287,7 @@ export const COPY: Record<Lang, CopyDict> = {
       perMonth: '/ mes',
       perYear: '/ año',
       oneTime: 'pago único',
-      bestValue: 'Más elegido',
+      bestValue: 'Mejor precio',
       proFeatures: [
         'Exportación local nítida en 1080p Full HD y 4K',
         'Sin marca de agua ni sello en esquina',
@@ -282,17 +299,29 @@ export const COPY: Record<Lang, CopyDict> = {
       buyBtn: 'Elegir Pro',
       comingSoonBtn: 'El pago online abre pronto',
       haveKeyBtn: '¿Ya compraste? Pegá tu clave de licencia',
+      manageKeyBtn: 'Ver tu clave Pro',
       morNote:
         'Los cobros, recibos e impuestos locales los gestiona Dodo Payments (nuestro Merchant of Record). Reembolso de 14 días.',
     },
     license: {
       title: 'Activar FrameStage Pro',
       subtitle: 'Pegá la clave de licencia que recibiste por email para desbloquear todas las funciones Pro en este navegador.',
-      placeholder: 'FSTA-XXXX-XXXX-XXXX',
+      placeholder: 'FSTA-XXXX-XXXX-XXXX-XXXX',
       activateBtn: 'Activar',
       deactivateBtn: 'Quitar clave de este navegador',
       activeMsg: 'FrameStage Pro está activo en este navegador.',
       closeBtn: 'Cerrar',
+      recoverLink: '¿Perdiste tu clave? Recuperala',
+      endedMsg:
+        'Pro está apagado: la compra de esta clave se reembolsó, la suscripción terminó o se liberó este navegador. Pegá una clave activa para volver a encenderlo.',
+      errors: {
+        format: 'Esa clave no parece completa. Tiene este formato: FSTA-XXXX-XXXX-XXXX-XXXX.',
+        not_found: 'No encontramos esa clave. Fijate que la hayas copiado entera.',
+        other_app: 'Esa clave es de otra app de cFire.',
+        limit: 'Esa clave ya está activa en 3 navegadores. Quitala de uno y probá de nuevo.',
+        inactive: 'Esa clave ya no está activa (se reembolsó o terminó la suscripción).',
+        network: 'No pudimos conectar con el servidor de licencias. Revisá tu conexión y probá de nuevo.',
+      },
     },
     footer: {
       privacy: 'Privacidad',
@@ -376,7 +405,7 @@ export const COPY: Record<Lang, CopyDict> = {
       perMonth: '/ mês',
       perYear: '/ ano',
       oneTime: 'pagamento único',
-      bestValue: 'Mais escolhido',
+      bestValue: 'Melhor valor',
       proFeatures: [
         'Exportação local nítida em 1080p Full HD e 4K',
         'Sem marca d’água nem selo no canto',
@@ -388,17 +417,29 @@ export const COPY: Record<Lang, CopyDict> = {
       buyBtn: 'Escolher Pro',
       comingSoonBtn: 'Pagamento online abre em breve',
       haveKeyBtn: 'Já comprou? Cole sua chave de licença',
+      manageKeyBtn: 'Ver sua chave Pro',
       morNote:
         'Pagamentos, recibos e impostos locais são processados pela Dodo Payments (nosso Merchant of Record). Reembolso em 14 dias.',
     },
     license: {
       title: 'Ativar FrameStage Pro',
       subtitle: 'Cole a chave de licença enviada por e-mail para liberar todos os recursos Pro neste navegador.',
-      placeholder: 'FSTA-XXXX-XXXX-XXXX',
+      placeholder: 'FSTA-XXXX-XXXX-XXXX-XXXX',
       activateBtn: 'Ativar',
       deactivateBtn: 'Remover chave deste navegador',
       activeMsg: 'FrameStage Pro está ativo neste navegador.',
       closeBtn: 'Fechar',
+      recoverLink: 'Perdeu sua chave? Recupere',
+      endedMsg:
+        'O Pro está desligado: a compra desta chave foi reembolsada, a assinatura terminou ou este navegador foi liberado. Cole uma chave ativa para ligar de novo.',
+      errors: {
+        format: 'Essa chave não parece completa. Ela tem este formato: FSTA-XXXX-XXXX-XXXX-XXXX.',
+        not_found: 'Não encontramos essa chave. Confira se copiou inteira.',
+        other_app: 'Essa chave é de outro app da cFire.',
+        limit: 'Essa chave já está ativa em 3 navegadores. Remova de um deles e tente de novo.',
+        inactive: 'Essa chave não está mais ativa (reembolsada ou assinatura encerrada).',
+        network: 'Não foi possível conectar ao servidor de licenças. Verifique sua conexão e tente de novo.',
+      },
     },
     footer: {
       privacy: 'Privacidade',
