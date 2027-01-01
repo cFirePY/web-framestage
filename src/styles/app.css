@@ -857,3 +857,38 @@ body,
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #f87171;
 }
+
+@media (max-width: 680px) {
+  .topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .main-wrap {
+    padding: 12px 12px 28px;
+  }
+
+  .hero-banner {
+    padding: 16px;
+  }
+
+  .canvas-viewport {
+    min-height: 210px;
+    max-height: 46vh;
+    padding: 8px;
+  }
+
+  .stage-canvas {
+    max-height: 42vh;
+  }
+
+  .inspector-body {
+    max-height: none;
+  }
+
+  .scrubber-track {
+    height: 44px;
+  }
+}
+

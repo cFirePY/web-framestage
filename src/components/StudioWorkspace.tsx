@@ -424,6 +424,10 @@ export function StudioWorkspace({ copy, isPro, onOpenPricing }: StudioWorkspaceP
     e.target.value = '';
   }
 
+  const canRecordScreen =
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+
   const playheadPct = (currentTime / Math.max(0.1, source.duration)) * 100;
   const trimStartPct = (project.trimStart / Math.max(0.1, source.duration)) * 100;
   const trimEndPct = (project.trimEnd / Math.max(0.1, source.duration)) * 100;
@@ -435,6 +439,7 @@ export function StudioWorkspace({ copy, isPro, onOpenPricing }: StudioWorkspaceP
         ref={hiddenVideoRef}
         src={source.kind === 'video' ? source.objectUrl : undefined}
         playsInline
+        muted
         preload="auto"
         style={{ display: 'none' }}
         onLoadedMetadata={(ev) => {
@@ -447,8 +452,10 @@ export function StudioWorkspace({ copy, isPro, onOpenPricing }: StudioWorkspaceP
             height: v.videoHeight || s.height,
           }));
           setProject((p) => ({ ...p, trimEnd: dur }));
-          drawFrameAt(0);
+          v.currentTime = 0.01;
         }}
+        onLoadedData={() => drawFrameAt(0.01)}
+        onSeeked={() => drawFrameAt(timeRef.current)}
       />
 
       <input
@@ -474,35 +481,41 @@ export function StudioWorkspace({ copy, isPro, onOpenPricing }: StudioWorkspaceP
             {copy.hero.badge}
           </span>
           <h1 className="hero-title">{copy.hero.title}</h1>
-          <p className="hero-sub">{copy.hero.subtitle}</p>
+          <p className="hero-sub">
+            {canRecordScreen ? copy.hero.subtitle : copy.hero.mobileImportHint}
+          </p>
         </div>
 
         <div className="hero-actions">
+          {canRecordScreen && (
+            <>
+              <button
+                type="button"
+                className={`btn ${isRecording ? 'btn-danger' : 'btn-primary'}`}
+                onClick={handleToggleRecording}
+              >
+                {isRecording ? <Square size={15} /> : <Video size={15} />}
+                {isRecording
+                  ? `${copy.hero.stopRecordBtn} (${fmtTime(recordSeconds)})`
+                  : copy.hero.recordBtn}
+              </button>
+
+              <label className="mic-toggle" title={copy.hero.micLabel}>
+                <input
+                  type="checkbox"
+                  checked={includeMic}
+                  onChange={(e) => setIncludeMic(e.target.checked)}
+                  disabled={isRecording}
+                />
+                <Mic size={13} />
+                <span>{copy.hero.micLabel}</span>
+              </label>
+            </>
+          )}
+
           <button
             type="button"
-            className={`btn ${isRecording ? 'btn-danger' : 'btn-primary'}`}
-            onClick={handleToggleRecording}
-          >
-            {isRecording ? <Square size={15} /> : <Video size={15} />}
-            {isRecording
-              ? `${copy.hero.stopRecordBtn} (${fmtTime(recordSeconds)})`
-              : copy.hero.recordBtn}
-          </button>
-
-          <label className="mic-toggle" title={copy.hero.micLabel}>
-            <input
-              type="checkbox"
-              checked={includeMic}
-              onChange={(e) => setIncludeMic(e.target.checked)}
-              disabled={isRecording}
-            />
-            <Mic size={13} />
-            <span>{copy.hero.micLabel}</span>
-          </label>
-
-          <button
-            type="button"
-            className="btn"
+            className={`btn ${canRecordScreen ? '' : 'btn-primary'}`}
             onClick={() => videoInputRef.current?.click()}
             disabled={isRecording}
           >
@@ -521,6 +534,15 @@ export function StudioWorkspace({ copy, isPro, onOpenPricing }: StudioWorkspaceP
           </button>
         </div>
       </section>
+
+      {toast && (
+        <div
+          className={toast.kind === 'ok' ? 'status-toast' : 'error-toast'}
+          style={{ marginBottom: 14 }}
+        >
+          {toast.text}
+        </div>
+      )}
 
       {/* Main Studio Workspace */}
       <div className="studio-grid">
