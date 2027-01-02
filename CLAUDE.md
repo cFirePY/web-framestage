@@ -11,6 +11,8 @@
   - EN / ES / PT localization, dark/light theme, Pricing page, Privacy / Terms / 14-Day Refund pages, and `cfire-licenses` activation modal (`FSTA-` prefix).
   - Automated Dodo Payments compliance checker (`npm run check:compliance`).
 
+- 2027-01-02: new app icon (viewfinder + cursor on yellow) in `public/favicon.svg`, `favicon.ico` and `apple-touch-icon.png`. Each cFire site now has its own icon; the flame is reserved for the parent brand. Do not edit the three files separately.
+
 ## Pending for Launch
 1. Connect repo `cFirePY/web-framestage` to Cloudflare Pages (`npm run build` → `dist`).
 2. Create the 3 Dodo Payments products (`$4.99/mo`, `$29/yr`, `$49 lifetime`), fill `dodoProductId` in `src/config/store.ts`, and set `checkoutEnabled: true`.
