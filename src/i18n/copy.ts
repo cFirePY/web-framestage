@@ -17,6 +17,7 @@ export interface CopyDict {
     demoBtn: string;
     micLabel: string;
     localNote: string;
+    mobileImportHint: string;
   };
   studio: {
     play: string;
@@ -110,6 +111,7 @@ export const COPY: Record<Lang, CopyDict> = {
       demoBtn: 'Interactive demo',
       micLabel: 'Mic',
       localNote: 'Your video never leaves your computer. Zero cloud uploads.',
+      mobileImportHint: 'On mobile, record your screen with your phone and import the clip from your gallery.',
     },
     studio: {
       play: 'Play',
@@ -216,6 +218,7 @@ export const COPY: Record<Lang, CopyDict> = {
       demoBtn: 'Probar demo',
       micLabel: 'Micrófono',
       localNote: 'Tu video nunca sale de tu computadora. Cero subidas a la nube.',
+      mobileImportHint: 'En celular, grabá tu pantalla con el teléfono e importá el video desde tu galería.',
     },
     studio: {
       play: 'Reproducir',
@@ -322,6 +325,7 @@ export const COPY: Record<Lang, CopyDict> = {
       demoBtn: 'Testar demo',
       micLabel: 'Microfone',
       localNote: 'Seu vídeo nunca sai do seu computador. Zero envios para a nuvem.',
+      mobileImportHint: 'No celular, grave a tela pelo aparelho e importe o vídeo da sua galeria.',
     },
     studio: {
       play: 'Reproduzir',
